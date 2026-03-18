@@ -1,0 +1,41 @@
+{% extends "parking/base.html" %}
+{% block content %}
+
+<style>
+.support-container {
+    text-align: center;
+    padding: 50px;
+}
+
+.support-card {
+    max-width: 500px;
+    margin: auto;
+    padding: 40px;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="support-container">
+
+    <div class="support-card">
+        <h2>📞 Customer Support</h2>
+        <p><strong>Email:</strong> support@smartparking.com</p>
+        <p><strong>Phone:</strong> +91 8660522959</p>
+        <p><strong>Address:</strong> Smart Parking HQ, Karnataka, India</p>
+
+        <a href="{% url 'home' %}" class="btn btn-success mt-3">
+            Back to Home
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

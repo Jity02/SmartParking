@@ -1,0 +1,318 @@
+{% extends "parking/base.html" %}
+{% block content %}
+{% load static %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.dashboard-wrapper {
+    max-width: 1280px;
+    margin: auto;
+    padding: 40px 24px;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+}
+
+.dash-header {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.dash-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 28px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+}
+
+.slot-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.slot-card:hover { transform: scale(1.05); }
+
+.slot-card.empty { background: #10b981; }
+.slot-card.occupied { background: #dc2626; }
+.slot-card.maintenance { background: #f59e0b; }
+.slot-card.locked { background: #6b7280; }
+
+.map-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.map-modal-content {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 700px;
+    width: 100%;
+}
+
+.btn-close-modal {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #10b981;
+    color: white;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+}
+</style>
+
+<div class="dashboard-wrapper">
+
+    <div class="dash-header">
+        <h1>Live Parking Status</h1>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div>Total Slots</div>
+            <div class="stat-number" id="totalCount">{{ total }}</div>
+        </div>
+        <div class="stat-card">
+            <div>Available</div>
+            <div class="stat-number" id="availableCount">{{ available }}</div>
+        </div>
+        <div class="stat-card">
+            <div>Occupied</div>
+            <div class="stat-number" id="occupiedCount">{{ occupied }}</div>
+        </div>
+    </div>
+
+    <h3 style="color:white;margin-bottom:24px;">Parking Slots</h3>
+
+    <div class="slot-grid" id="slotGrid">
+        {% for slot in slots %}
+            <div class="slot-card {{ slot.status }}">
+                <div class="slot-name">{{ slot.slot }}</div>
+                <div class="slot-status">{{ slot.status|title }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+/* ===============================
+   REAL-TIME WEBSOCKET CONNECTION
+   =============================== */
+
+const socket = new WebSocket(
+    "ws://" + window.location.host + "/ws/parking/"
+);
+
+socket.onopen = function() {
+    console.log("✅ WebSocket Connected");
+};
+
+socket.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    const state = data.state;
+
+    console.log("📡 Live Update:", state);
+
+    updateSlot("f0A", state.f0A);
+    updateSlot("f0B", state.f0B);
+    updateSlot("f1", state.f1);
+    updateSlot("f2", state.f2);
+
+    updateStats();
+};
+
+socket.onerror = function(error){
+    console.error("WebSocket Error:", error);
+};
+
+
+/* UPDATE SLOT VISUALLY */
+function updateSlot(slotName, status){
+
+    document.querySelectorAll(".slot-card").forEach(card => {
+
+        const name = card.querySelector(".slot-name").innerText;
+
+        if(name === slotName){
+
+            card.classList.remove("empty","occupied","maintenance","locked");
+            card.classList.add(status);
+
+            card.querySelector(".slot-status").innerText =
+                status.charAt(0).toUpperCase() + status.slice(1);
+        }
+    });
+}
+
+
+/* LIVE STATS UPDATE */
+function updateStats(){
+
+    const total = document.querySelectorAll(".slot-card").length;
+    const occupied = document.querySelectorAll(".slot-card.occupied").length;
+    const available = document.querySelectorAll(".slot-card.empty").length;
+
+    document.getElementById("totalCount").innerText = total;
+    document.getElementById("availableCount").innerText = available;
+    document.getElementById("occupiedCount").innerText = occupied;
+}
+
+
+/* ===============================
+   CLICK MODAL LOGIC (UNCHANGED)
+   =============================== */
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    document.getElementById("slotGrid").addEventListener("click", function(e){
+
+        const card = e.target.closest(".slot-card");
+        if(!card) return;
+
+        const slotName = card.querySelector(".slot-name").innerText;
+
+        let status="";
+        if(card.classList.contains("empty")) status="empty";
+        else if(card.classList.contains("occupied")) status="occupied";
+        else if(card.classList.contains("maintenance")) status="maintenance";
+        else if(card.classList.contains("locked")) status="locked";
+
+        openModal(slotName, status);
+    });
+});
+
+
+function getFloorNumber(slotName){
+    if(slotName.startsWith("f0")) return 0;
+    if(slotName === "f1") return 1;
+    if(slotName === "f2") return 2;
+    return -1;
+}
+
+
+function findNearestAvailable(slotName){
+
+    const currentFloor = getFloorNumber(slotName);
+    if(currentFloor === -1) return null;
+
+    const availableSlots = [];
+
+    document.querySelectorAll(".slot-card.empty").forEach(card=>{
+        const name = card.querySelector(".slot-name").innerText;
+        const floor = getFloorNumber(name);
+
+        availableSlots.push({
+            name: name,
+            distance: Math.abs(floor - currentFloor)
+        });
+    });
+
+    if(availableSlots.length === 0) return null;
+
+    availableSlots.sort((a,b)=> a.distance - b.distance);
+
+    return availableSlots[0].name;
+}
+
+
+function openModal(slotName, status){
+
+    const old=document.querySelector(".map-modal");
+    if(old) old.remove();
+
+    const modal=document.createElement("div");
+    modal.className="map-modal";
+
+    const suggested=findNearestAvailable(slotName);
+    const targetSlot = status==="empty" ? slotName : suggested;
+
+    let html=`<div class="map-modal-content">
+                <h3>🚗 Navigation to ${slotName}</h3>
+                <p><strong>Current Floor:</strong> ${getFloorNumber(slotName)}</p>`;
+
+    if(status==="occupied"){
+        html+=`<p style="color:red;">Slot occupied.</p>
+               <p>Nearest Available Slot: <strong>${suggested || "None Available"}</strong></p>`;
+    }
+
+    if(targetSlot){
+        html+=generateNavigationMap(targetSlot);
+    } else {
+        html+=`<p style="color:red;">No slots available in any floor.</p>`;
+    }
+
+    html+=`<button class="btn-close-modal">Close</button></div>`;
+
+    modal.innerHTML=html;
+    document.body.appendChild(modal);
+
+    modal.querySelector(".btn-close-modal").onclick=()=>modal.remove();
+    modal.onclick=function(e){ if(e.target===modal) modal.remove(); }
+}
+
+
+function generateNavigationMap(target){
+    return `
+    <div style="margin-top:20px;">
+        <div style="display:flex;align-items:center;gap:15px;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="font-size:28px;">📍</div>
+                <small>ENTRY</small>
+            </div>
+            <div style="flex:1;height:4px;background:linear-gradient(90deg,#10b981,#2563eb);position:relative;overflow:hidden;">
+                <div style="position:absolute;height:100%;width:40px;background:white;animation:moveCar 1.5s linear infinite;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:60px;height:60px;background:#10b981;color:white;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:600;">
+                    ${target}
+                </div>
+                <small>DESTINATION</small>
+            </div>
+        </div>
+    </div>
+    <style>
+    @keyframes moveCar {
+        0% { left:-40px; }
+        100% { left:100%; }
+    }
+    </style>`;
+}
+</script>
+
+{% endblock %}

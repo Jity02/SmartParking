@@ -1,0 +1,190 @@
+{% extends "parking/base.html" %}
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+
+.register-page {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 48px 40px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: cardIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.register-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.register-subtitle {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.register-card .form-group {
+    margin-bottom: 20px;
+}
+
+.register-card label {
+    display: block;
+    color: rgba(255,255,255,0.95);
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.register-card input,
+.register-card input.form-control {
+    width: 100% !important;
+    padding: 12px 18px !important;
+    border-radius: 14px !important;
+    border: 2px solid rgba(255,255,255,0.2) !important;
+    background: rgba(255,255,255,0.08) !important;
+    color: white !important;
+    font-size: 1rem !important;
+    transition: all 0.3s ease !important;
+}
+
+.register-card input::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.register-card input:focus,
+.register-card input.form-control:focus {
+    outline: none !important;
+    border-color: #b91c1c !important;
+    background: rgba(255,255,255,0.12) !important;
+    box-shadow: 0 0 0 4px rgba(185,28,28,0.2) !important;
+}
+
+.register-card .btn-register {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #b91c1c 0%, #1a1a1a 100%);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 12px;
+}
+
+.register-card .btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(185,28,28,0.5);
+}
+
+.register-card .login-link {
+    margin-top: 24px;
+    text-align: center;
+    color: rgba(255,255,255,0.8);
+}
+
+.register-card .login-link a {
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid rgba(185,28,28,0.6);
+    transition: 0.2s;
+}
+
+.register-card .login-link a:hover {
+    border-bottom-color: #b91c1c;
+}
+
+.alert {
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    color: #fca5a5;
+    font-size: 0.9rem;
+}
+</style>
+
+<div class="register-page">
+    <div class="register-card">
+        <h2 class="register-title">🚗 Create Account</h2>
+        <p class="register-subtitle">Join Apsis Smart Parking</p>
+
+        {% if messages %}
+            {% for m in messages %}
+            <div class="alert alert-{{ m.tags|default:'success' }}">{{ m }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password1">Password</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2">Confirm Password</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <button type="submit" class="btn btn-register">Register</button>
+        </form>
+
+        <p class="login-link">
+            Already have an account? <a href="{% url 'login' %}">Login</a>
+        </p>
+    </div>
+</div>
+
+{% endblock %}

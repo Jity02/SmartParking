@@ -1,0 +1,67 @@
+{% extends "controlpanel/base_admin.html" %}
+{% block title %}{{ form_title }}{% endblock %}
+{% block topbar_title %}{{ form_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    padding: 32px;
+    max-width: 500px;
+}
+.form-card .form-group { margin-bottom: 20px; }
+.form-card label { font-weight: 500; color: #374151; }
+.form-card .form-text { font-size: 0.85rem; color: #64748b; }
+.checkbox-group { display: flex; align-items: center; gap: 10px; }
+.checkbox-group input { width: auto; }
+.btn-back { margin-right: 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    {% if messages %}
+        {% for m in messages %}
+        <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ m }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                {% if field.name == 'is_staff' %}
+                    <div class="checkbox-group">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" style="margin:0;">{{ field.label }}</label>
+                    </div>
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                {% endif %}
+                {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="d-flex gap-2 mt-4">
+            <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary btn-back">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ form_action }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

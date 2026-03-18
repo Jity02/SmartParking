@@ -1,0 +1,50 @@
+{% extends "controlpanel/base_admin.html" %}
+{% block title %}Settings{% endblock %}
+{% block topbar_title %}Settings{% endblock %}
+
+{% block extra_css %}
+<style>
+.settings-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    padding: 28px;
+    max-width: 600px;
+}
+.settings-card h4 { margin-bottom: 24px; color: #1e293b; }
+.settings-row { padding: 16px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+.settings-row:last-child { border-bottom: none; }
+.settings-row .label { font-weight: 500; color: #374151; }
+.settings-row .value { color: #64748b; font-size: 0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-card">
+    <h4>System Information</h4>
+    <div class="settings-row">
+        <span class="label">Application</span>
+        <span class="value">Apsis Smart Parking</span>
+    </div>
+    <div class="settings-row">
+        <span class="label">Admin Panel</span>
+        <span class="value">Control Panel v1.0</span>
+    </div>
+</div>
+
+<div class="settings-card" style="margin-top: 24px;">
+    <h4>Quick Links</h4>
+    <div class="settings-row">
+        <span class="label">Allotment Control</span>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-primary">Go</a>
+    </div>
+    <div class="settings-row">
+        <span class="label">User Management</span>
+        <a href="{% url 'admin_users' %}" class="btn btn-sm btn-outline-primary">Go</a>
+    </div>
+    <div class="settings-row">
+        <span class="label">Reports</span>
+        <a href="{% url 'admin_reports' %}" class="btn btn-sm btn-outline-primary">Go</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,682 @@
+{% extends "parking/base.html" %}
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.home-wrapper {
+    max-width: 1280px;
+    margin: auto;
+    padding: 32px 24px 80px;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Particles ===== */
+.particles {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; overflow: hidden; z-index: 0;
+}
+
+.particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    animation: float 15s infinite ease-in-out;
+}
+
+.particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; animation-duration: 12s; }
+.particle:nth-child(2) { left: 25%; top: 60%; animation-delay: 2s; animation-duration: 18s; }
+.particle:nth-child(3) { left: 50%; top: 10%; animation-delay: 4s; animation-duration: 14s; }
+.particle:nth-child(4) { left: 75%; top: 40%; animation-delay: 1s; animation-duration: 16s; }
+.particle:nth-child(5) { left: 90%; top: 70%; animation-delay: 3s; animation-duration: 20s; }
+.particle:nth-child(6) { left: 15%; top: 80%; animation-delay: 5s; animation-duration: 13s; }
+.particle:nth-child(7) { left: 60%; top: 85%; animation-delay: 2.5s; animation-duration: 17s; }
+.particle:nth-child(8) { left: 85%; top: 15%; animation-delay: 1.5s; animation-duration: 11s; }
+
+@keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); opacity: 0.3; }
+    25% { transform: translate(30px,-40px) scale(1.2); opacity: 0.6; }
+    50% { transform: translate(-20px,30px) scale(0.9); opacity: 0.4; }
+    75% { transform: translate(-30px,-20px) scale(1.1); opacity: 0.5; }
+}
+
+/* ===== Hero ===== */
+.hero-section {
+    background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.88) 100%);
+    padding: 40px 48px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.6s ease;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(185,28,28,0.08) 0%, transparent 55%);
+    animation: rotate 25s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.hero-content { position: relative; }
+
+.hero-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #b91c1c 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.hero-section h1 {
+    font-weight: 700;
+    font-size: 2rem;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #0a0a0a 0%, #b91c1c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    color: #374151;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.hero-date {
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Live Stats ===== */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+@media (max-width: 768px) {
+    .stats-row { grid-template-columns: 1fr; }
+}
+
+.stat-box {
+    background: rgba(255,255,255,0.92);
+    padding: 24px 28px;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.15);
+    text-align: center;
+    transition: all 0.3s;
+    animation: slideUp 0.5s ease backwards;
+}
+
+.stat-box:nth-child(1) { animation-delay: 0.1s; }
+.stat-box:nth-child(2) { animation-delay: 0.2s; }
+.stat-box:nth-child(3) { animation-delay: 0.3s; }
+
+.stat-box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 45px rgba(0,0,0,0.15);
+}
+
+.stat-box .icon { font-size: 2rem; margin-bottom: 8px; }
+.stat-box .label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+.stat-box .value { font-size: 2.2rem; font-weight: 700; }
+.stat-box.total .value { color: #3b82f6; }
+.stat-box.available .value { color: #10b981; }
+.stat-box.occupied .value { color: #ef4444; }
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Section Headers ===== */
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(180deg, #b91c1c, #dc2626);
+    border-radius: 2px;
+}
+
+/* ===== Feature Cards ===== */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 36px;
+}
+
+.feature-card {
+    padding: 36px 28px;
+    border-radius: 24px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.6s ease backwards;
+}
+
+.feature-card:nth-child(1) { animation-delay: 0.15s; }
+.feature-card:nth-child(2) { animation-delay: 0.25s; }
+.feature-card:nth-child(3) { animation-delay: 0.35s; }
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 25px 55px rgba(0,0,0,0.2);
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.feature-card.dashboard-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #b91c1c 100%);
+    color: white;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+}
+
+.feature-card.dashboard-card::before { background: rgba(255,255,255,0.3); }
+
+.feature-card.support-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.08) 100%);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+}
+
+.feature-card.support-card::before { background: rgba(185,28,28,0.5); }
+
+.feature-card.account-card {
+    background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    color: white;
+    box-shadow: 0 12px 35px rgba(185, 28, 28, 0.4);
+}
+
+.feature-card.account-card::before { background: rgba(255,255,255,0.3); }
+
+.feature-icon { font-size: 52px; margin-bottom: 20px; transition: transform 0.4s; }
+.feature-card:hover .feature-icon { transform: scale(1.12); }
+
+.feature-card h4 { font-size: 1.3rem; font-weight: 600; margin-bottom: 10px; }
+.feature-card p { font-size: 0.95rem; opacity: 0.95; line-height: 1.5; }
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== How It Works ===== */
+.how-section {
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    padding: 32px 40px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 32px;
+    animation: fadeIn 0.6s ease 0.2s backwards;
+}
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.how-step {
+    text-align: center;
+    padding: 20px 16px;
+}
+
+.how-step .num {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #b91c1c 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin: 0 auto 16px;
+}
+
+.how-step h5 { font-size: 1rem; margin-bottom: 8px; color: #1e293b; }
+.how-step p { font-size: 0.9rem; color: #64748b; line-height: 1.5; }
+
+/* ===== Legend ===== */
+.legend-section {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 24px 32px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 32px;
+}
+
+.legend-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.legend-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 6px;
+}
+
+.legend-dot.green { background: #10b981; }
+.legend-dot.red { background: #ef4444; }
+.legend-dot.orange { background: #f59e0b; }
+.legend-dot.gray { background: #6b7280; }
+
+.legend-item span { font-size: 0.95rem; color: #374151; }
+
+/* ===== Quick Tips ===== */
+.tips-section {
+    background: linear-gradient(135deg, rgba(17,153,142,0.15) 0%, rgba(56,239,125,0.1) 100%);
+    border: 1px solid rgba(17,153,142,0.25);
+    border-radius: 20px;
+    padding: 24px 32px;
+    margin-bottom: 32px;
+}
+
+.tips-section h4 { color: white; margin-bottom: 16px; font-size: 1.1rem; }
+.tips-list { margin: 0; padding-left: 20px; color: rgba(255,255,255,0.9); line-height: 2; }
+
+/* ===== Chatbot ===== */
+.chatbot-wrapper { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+.chatbot-toggle {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b91c1c 0%, #1a1a1a 100%);
+    border: none; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(185, 28, 28, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.chatbot-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 32px rgba(185, 28, 28, 0.6);
+}
+
+.chatbot-panel {
+    display: none;
+    position: absolute;
+    bottom: 72px; right: 0;
+    width: 375px;
+    max-width: calc(100vw - 48px);
+    height: 460px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chatbot-panel.open { display: flex; animation: chatSlideUp 0.3s ease; }
+@keyframes chatSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.chatbot-header {
+    background: linear-gradient(135deg, #1a1a1a 0%, #b91c1c 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+}
+.chatbot-header-icon { font-size: 24px; }
+.chatbot-header h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.chatbot-header p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.95; }
+
+.chatbot-messages {
+    flex: 1; overflow-y: auto;
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 12px;
+}
+
+.chat-msg {
+    max-width: 88%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.chat-msg.bot {
+    background: #f1f5f9;
+    color: #1e293b;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-msg.user {
+    background: linear-gradient(135deg, #b91c1c 0%, #1a1a1a 100%);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-msg strong { display: block; margin-bottom: 6px; }
+
+.chat-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chat-quick-btn {
+    padding: 8px 14px;
+    background: rgba(185, 28, 28, 0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.chat-quick-btn:hover { background: rgba(185, 28, 28, 0.35); }
+
+.chatbot-input-area {
+    padding: 14px 16px;
+    border-top: 1px solid #e2e8f0;
+    display: flex; gap: 10px;
+}
+.chatbot-input-area input {
+    flex: 1;
+    padding: 11px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 24px;
+    font-size: 0.9rem;
+}
+.chatbot-input-area input:focus {
+    outline: none;
+    border-color: #b91c1c;
+}
+.chatbot-send {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b91c1c 0%, #1a1a1a 100%);
+    border: none; color: white; cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+}
+.chatbot-send:hover { opacity: 0.9; }
+</style>
+
+<div class="particles">
+    {% for i in "12345678" %}<div class="particle"></div>{% endfor %}
+</div>
+
+<div class="home-wrapper">
+
+    <!-- Hero -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <span class="hero-badge">🚗 Smart Parking</span>
+            <h1>Welcome, {{ request.user.username }}</h1>
+            <p class="hero-subtitle">
+                Monitor parking slots in real time. View availability across all floors and navigate to empty spots instantly.
+            </p>
+            <p class="hero-date" id="heroDate"></p>
+        </div>
+    </div>
+
+    <!-- Live Stats -->
+    <h3 class="section-title">Live Status</h3>
+    <div class="stats-row">
+        <div class="stat-box total">
+            <div class="icon">📊</div>
+            <div class="label">Total Slots</div>
+            <div class="value">{{ total_slots|default:0 }}</div>
+        </div>
+        <div class="stat-box available">
+            <div class="icon">🟢</div>
+            <div class="label">Available Now</div>
+            <div class="value">{{ available_slots|default:0 }}</div>
+        </div>
+        <div class="stat-box occupied">
+            <div class="icon">🔴</div>
+            <div class="label">Occupied</div>
+            <div class="value">{{ occupied_slots|default:0 }}</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h3 class="section-title">Quick Actions</h3>
+    <div class="feature-grid">
+        <a href="{% url 'dashboard' %}" class="feature-card dashboard-card">
+            <div class="feature-icon">📊</div>
+            <h4>Live Dashboard</h4>
+            <p>View real-time slot availability. Click occupied slots to see floor map and find empty spots.</p>
+        </a>
+        <a href="{% url 'support' %}" class="feature-card support-card">
+            <div class="feature-icon">📞</div>
+            <h4>Customer Support</h4>
+            <p>Get in touch with our support team for assistance and inquiries.</p>
+        </a>
+        <a href="{% url 'password_reset' %}" class="feature-card account-card">
+            <div class="feature-icon">🔐</div>
+            <h4>Account & Security</h4>
+            <p>Change password or manage account settings. Gmail required for password reset.</p>
+        </a>
+    </div>
+
+    <!-- How It Works -->
+    <h3 class="section-title">How It Works</h3>
+    <div class="how-section">
+        <div class="how-grid">
+            <div class="how-step">
+                <div class="num">1</div>
+                <h5>Go to Dashboard</h5>
+                <p>Click Live Dashboard to see all parking slots with real-time status.</p>
+            </div>
+            <div class="how-step">
+                <div class="num">2</div>
+                <h5>Check Slot Colors</h5>
+                <p>Green = available, Red = occupied. Click any red slot to open the floor map.</p>
+            </div>
+            <div class="how-step">
+                <div class="num">3</div>
+                <h5>Find Empty Slot</h5>
+                <p>Use the map to locate green slots. Navigate to your chosen floor and park.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Legend -->
+    <h3 class="section-title">Slot Status Legend</h3>
+    <div class="legend-section">
+        <div class="legend-grid">
+            <div class="legend-item">
+                <span class="legend-dot green"></span>
+                <span>Available — Ready to park</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot red"></span>
+                <span>Occupied — Click to find empty</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot orange"></span>
+                <span>Maintenance</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot gray"></span>
+                <span>Locked</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Tips -->
+    <div class="tips-section">
+        <h4>💡 Quick Tips</h4>
+        <ul class="tips-list">
+            <li><strong>Slot occupied?</strong> Click the red slot card to open a floor map showing all available slots.</li>
+            <li>Dashboard auto-refreshes every 5 seconds for up-to-date availability.</li>
+            <li>Need help? Use the chat assistant (bottom-right) or contact Customer Support.</li>
+        </ul>
+    </div>
+
+</div>
+
+<!-- Chatbot -->
+<div class="chatbot-wrapper">
+    <div class="chatbot-panel" id="chatbotPanel">
+        <div class="chatbot-header">
+            <span class="chatbot-header-icon">🤖</span>
+            <div>
+                <h4>Parking Assistant</h4>
+                <p>Ask about slots, navigation & more</p>
+            </div>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg bot">
+                <strong>👋 Hello, {{ request.user.username }}!</strong>
+                I can help with: website info, what to do when slots are occupied, and how to navigate floors.
+                <div class="chat-quick-actions">
+                    <span class="chat-quick-btn" data-msg="What does this website do?">About</span>
+                    <span class="chat-quick-btn" data-msg="Slot is occupied what to do?">Slot Occupied?</span>
+                    <span class="chat-quick-btn" data-msg="How to navigate floors?">Navigate Floors</span>
+                    <span class="chat-quick-btn" data-msg="Find empty slot">Find Empty Slot</span>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatInput" placeholder="Ask anything..." maxlength="200">
+            <button class="chatbot-send" id="chatSend" type="button">➤</button>
+        </div>
+    </div>
+    <button class="chatbot-toggle" id="chatbotToggle" aria-label="Open chat">💬</button>
+</div>
+
+<script>
+(function() {
+    const d = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+    const dateEl = document.getElementById('heroDate');
+    if (dateEl) dateEl.textContent = d.toLocaleDateString('en-US', options);
+
+    const panel = document.getElementById('chatbotPanel');
+    const toggle = document.getElementById('chatbotToggle');
+    const messages = document.getElementById('chatMessages');
+    const input = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('chatSend');
+
+    const responses = {
+        default: "I'm here to help! Try: 'What does this website do?', 'Slot occupied what to do?', or 'How to navigate floors?'",
+        about: "📍 <strong>About Apsis Smart Parking</strong><br><br>Monitor parking slots in real time. • <strong>Dashboard</strong> – view all slots • <strong>Find empty</strong> – click occupied slots for floor map • <strong>Support</strong> – contact help when needed.",
+        occupied: "🚗 <strong>Slot Occupied?</strong><br><br>1. Click the occupied (red) slot on Dashboard<br>2. Floor map opens — green = available<br>3. Find a green slot and navigate there!",
+        navigate: "🗺️ <strong>Navigate Floors</strong><br><br>• Dashboard shows all slots; click red ones for map<br>• Map groups by floor (F0A, F0B, F1, F2)<br>• Green = Available | Red = Occupied | Orange = Maintenance | Gray = Locked",
+        empty: "🟢 <strong>Find Empty Slots</strong><br><br>1. Go to Live Dashboard<br>2. Green slots = available<br>3. Only red? Click any red slot → map shows green empty slots",
+        dashboard: "📊 Dashboard shows real-time slots. Green = available, Red = occupied. Click red to open floor map.",
+        help: "Ask me about slots or navigation. Or visit <strong>Customer Support</strong> for contact details.",
+        hi: "Hello! Ask about slot occupancy, empty slots, or floor navigation.",
+        thanks: "You're welcome! Safe parking! 🚗"
+    };
+
+    const keywords = [
+        { words: ["about","what","website","page","system","does","purpose"], resp: "about" },
+        { words: ["occupied","full","taken","no space","slot taken","red slot"], resp: "occupied" },
+        { words: ["navigate","floor","floors","map","directions","location"], resp: "navigate" },
+        { words: ["empty","available","free","vacant","green slot"], resp: "empty" },
+        { words: ["dashboard"], resp: "dashboard" },
+        { words: ["help","support","contact"], resp: "help" },
+        { words: ["hi","hello","hey"], resp: "hi" },
+        { words: ["thanks","thank you"], resp: "thanks" }
+    ];
+
+    function getResponse(text) {
+        const t = (text || "").toLowerCase().trim();
+        for (const k of keywords) {
+            if (k.words.some(w => t.includes(w))) return responses[k.resp];
+        }
+        return responses.default;
+    }
+
+    function addMsg(text, isUser) {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + (isUser ? 'user' : 'bot');
+        div.innerHTML = isUser ? text : getResponse(text);
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function send() {
+        const text = input.value.trim();
+        if (!text) return;
+        addMsg(text, true);
+        input.value = '';
+        addMsg(text, false);
+    }
+
+    toggle.onclick = function() {
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) input.focus();
+    };
+
+    sendBtn.onclick = send;
+    input.onkeydown = function(e) { if (e.key === 'Enter') send(); };
+
+    messages.querySelectorAll('.chat-quick-btn').forEach(btn => {
+        btn.onclick = function() {
+            const msg = this.getAttribute('data-msg');
+            addMsg(msg, true);
+            addMsg(msg, false);
+        };
+    });
+})();
+</script>
+
+{% endblock %}

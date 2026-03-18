@@ -1,0 +1,26 @@
+body {
+    font-family: Arial;
+    text-align: center;
+}
+
+.grid {
+    margin-top: 30px;
+}
+
+.slot {
+    display: inline-block;
+    padding: 20px;
+    margin: 10px;
+    width: 100px;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+}
+
+.occupied {
+    background-color: red;
+}
+
+.empty {
+    background-color: green;
+}

@@ -1,0 +1,221 @@
+{% extends "parking/base.html" %}
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+
+.login-page {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 48px 40px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: cardIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.login-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.login-subtitle {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login-card .form-group {
+    margin-bottom: 22px;
+    position: relative;
+}
+
+.login-card label {
+    display: block;
+    color: rgba(255,255,255,0.95);
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.login-card input::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.login-card input:focus {
+    outline: none;
+    border-color: #b91c1c;
+    background: rgba(255,255,255,0.12);
+    box-shadow: 0 0 0 4px rgba(185,28,28,0.2);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 18px;
+    top: 68%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: rgba(255,255,255,0.7);
+    transition: 0.2s;
+}
+
+.toggle-password:hover {
+    color: white;
+}
+
+.login-card .btn-login {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #b91c1c 0%, #1a1a1a 100%);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.login-card .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(185,28,28,0.5);
+}
+
+.forgot-password {
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.forgot-password a {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(185,28,28,0.6);
+}
+
+.login-card .register-link {
+    margin-top: 28px;
+    text-align: center;
+    color: rgba(255,255,255,0.8);
+}
+
+.alert {
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="login-page">
+    <div class="login-card">
+        <h2 class="login-title">Apsis Smart Parking</h2>
+        <p class="login-subtitle">Sign in to your account</p>
+
+        {% if messages %}
+            {% for m in messages %}
+            <div class="alert alert-{{ m.tags|default:'danger' }}">{{ m }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                <input type="text" name="username" id="id_username" placeholder="Enter username" required autofocus>
+            </div>
+
+            <div class="form-group password-wrapper">
+                <label for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" placeholder="Enter password" required>
+
+                <span class="toggle-password" onclick="togglePassword()">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg"
+                         width="22" height="22"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <!-- Eye -->
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <!-- Slash -->
+                        <line id="eyeSlash" x1="4" y1="4" x2="20" y2="20" style="display:none;"/>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="forgot-password">
+                <a href="{% url 'password_reset' %}">Forgot Password?</a>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger">Invalid username or password.</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-login">Login</button>
+        </form>
+
+        <p class="register-link">
+            Don't have an account? <a href="{% url 'register' %}">Register</a>
+        </p>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const passwordField = document.getElementById("id_password");
+    const slash = document.getElementById("eyeSlash");
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        slash.style.display = "block";
+    } else {
+        passwordField.type = "password";
+        slash.style.display = "none";
+    }
+}
+</script>
+
+{% endblock %}

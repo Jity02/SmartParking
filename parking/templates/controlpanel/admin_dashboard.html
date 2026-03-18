@@ -1,0 +1,271 @@
+{% extends "controlpanel/base_admin.html" %}
+{% block title %}Allotment{% endblock %}
+{% block topbar_title %}Allotment Control Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+@media (max-width: 992px) {
+    .summary-grid { grid-template-columns: 1fr; }
+}
+
+.summary-card {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -4px rgba(0,0,0,0.08);
+}
+
+.summary-card h5 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.summary-number { font-size: 2.2rem; font-weight: 700; }
+.summary-card.total .summary-number { color: #3b82f6; }
+.summary-card.available .summary-number { color: #10b981; }
+.summary-card.occupied .summary-number { color: #ef4444; }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+}
+@media (max-width: 1200px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.activity-panel {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.activity-panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #1e293b;
+}
+
+.activity-list { max-height: 400px; overflow-y: auto; }
+
+.activity-item {
+    padding: 14px 24px;
+    border-bottom: 1px solid #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+}
+
+.activity-item:last-child { border-bottom: none; }
+
+.activity-item .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.activity-item.status .icon { background: #dbeafe; }
+.activity-item.lock .icon { background: #fee2e2; }
+.activity-item.maint .icon { background: #fef3c7; }
+.activity-item.override .icon { background: #e0e7ff; }
+
+.activity-item .text { flex: 1; }
+.activity-item .time { color: #94a3b8; font-size: 0.8rem; }
+
+.activity-empty {
+    padding: 40px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.slots-section h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 20px;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.slot-card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.slot-card:hover {
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
+}
+
+.slot-card h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.slot-status {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-empty { background: #dcfce7; color: #166534; }
+.status-occupied { background: #fee2e2; color: #b91c1c; }
+
+.control-badges {
+    margin: 12px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.control-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+.badge-lock { background: #fee2e2; color: #b91c1c; }
+.badge-maint { background: #fef3c7; color: #b45309; }
+.badge-override { background: #e0e7ff; color: #4338ca; }
+
+.control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.control-buttons .btn { font-size: 0.8rem; padding: 6px 12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="summary-grid">
+    <div class="summary-card total">
+        <h5>Total Slots</h5>
+        <div class="summary-number">{{ total }}</div>
+    </div>
+    <div class="summary-card available">
+        <h5>Available</h5>
+        <div class="summary-number">{{ available }}</div>
+    </div>
+    <div class="summary-card occupied">
+        <h5>Occupied</h5>
+        <div class="summary-number">{{ occupied }}</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="slots-section">
+        <h3>Slot Management</h3>
+        <div class="slot-grid">
+            {% for slot in slots %}
+            <div class="slot-card" id="slot-{{ slot.id }}">
+                <h6>{{ slot.slot }} <span class="text-muted">({{ slot.floor }})</span></h6>
+                <span class="slot-status status-{{ slot.status }}" id="status-text-{{ slot.id }}">
+                    {{ slot.status }}
+                </span>
+                <div class="control-buttons">
+                    <button class="btn btn-sm btn-primary" onclick="toggleStatus({{ slot.id }})">
+                        Toggle
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="activity-panel">
+        <div class="activity-panel-header">Recent Activity</div>
+        <div class="activity-list">
+            {% if recent_actions %}
+                {% for action in recent_actions %}
+                <div class="activity-item {% if action.action_type == 'status_toggle' %}status{% elif action.action_type == 'lock_toggle' %}lock{% elif action.action_type == 'maintenance_toggle' %}maint{% else %}override{% endif %}">
+                    <div class="icon">
+                        {% if action.action_type == 'status_toggle' %}🔄
+                        {% elif action.action_type == 'lock_toggle' %}🔒
+                        {% elif action.action_type == 'maintenance_toggle' %}🔧
+                        {% else %}⚡{% endif %}
+                    </div>
+                    <div class="text">
+                        <strong>{{ action.admin.username }}</strong>
+                        {{ action.get_action_type_display|lower }}
+                        <strong>{{ action.slot.slot }}</strong>
+                    </div>
+                    <span class="time">{{ action.timestamp|timesince }} ago</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="activity-empty">
+                    No recent activity. Actions will appear here.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleStatus(id){
+    fetch(`/admin-panel/toggle-status/${id}/`)
+    .then(res => res.json())
+    .then(data => {
+        const statusText = document.getElementById(`status-text-${id}`);
+        statusText.innerText = data.status;
+        statusText.className = `slot-status status-${data.status}`;
+    });
+}
+
+function toggleLock(id){
+    fetch(`/admin-panel/toggle-lock/${id}/`)
+    .then(res => res.json())
+    .then(() => location.reload());
+}
+
+function toggleMaintenance(id){
+    fetch(`/admin-panel/toggle-maintenance/${id}/`)
+    .then(res => res.json())
+    .then(() => location.reload());
+}
+
+function toggleOverride(id){
+    fetch(`/admin-panel/toggle-override/${id}/`)
+    .then(res => res.json())
+    .then(() => location.reload());
+}
+</script>
+{% endblock %}
